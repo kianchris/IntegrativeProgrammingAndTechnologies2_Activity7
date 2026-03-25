@@ -13,121 +13,210 @@ export class App {
 
   protected readonly title = signal('login');
 
-  isLogin: boolean = true;
+  // Template switch
+  public isLogin: boolean = true;
 
-  email: string = '';
-  password: string = '';
-  usernameReg: string = '';
-  emailReg: string = '';
+  // Template-bound input values (because the template uses [value] + (input))
+  public email: string = '';
+  public password: string = '';
+  public regEmail: string = '';
+  public usernameReg: string = '';
+  public regPassword: string = '';
 
-  regEmail: string = '';
-  regPassword: string = '';
-  role: 'student' | 'instructor' = 'student';
+  public role: usersModel['role'] = 'student';
 
-  message: string = '';
+  // Feedback + view state
+  public message: string = '';
+  public newuserList: usersModel[] = [];
+  public hasValidated: boolean = false;
 
-  students: usersModel[] = [];
-  instructors: usersModel[] = [];
-  newuserList: usersModel[] = [];
-  hasValidated: boolean = false;
+  public loginAttempted: boolean = false;
+  public registerAttempted: boolean = false;
+
+  public loginErrors: { email: string; password: string } = { email: '', password: '' };
+  public registerErrors: { email: string; username: string; password: string; role: string } = {
+    email: '',
+    username: '',
+    password: '',
+    role: ''
+  };
+
+  // Basic validation helpers (matches your original form constraints)
+  private isValidEmail(value: string): boolean {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+  }
+
+  private isValidPassword(value: string): boolean {
+    const v = value ?? '';
+    return v.length >= 5 && v.length <= 8;
+  }
+
+  private getEmailError(value: string): string {
+    const v = value?.trim() ?? '';
+    if (!v) return 'Email is required.';
+    if (!this.isValidEmail(v)) return 'Enter a valid email.';
+    return '';
+  }
+
+  private getPasswordError(value: string): string {
+    const v = value ?? '';
+    if (!v) return 'Password is required.';
+    if (!this.isValidPassword(v)) return 'Password must be 5-8 characters.';
+    return '';
+  }
+
+  private getUsernameError(value: string): string {
+    const v = value?.trim() ?? '';
+    if (!v) return 'Username is required.';
+    return '';
+  }
+
+  private getRoleError(value: string): string {
+    if (value !== 'student' && value !== 'instructor') return 'Role is required.';
+    return '';
+  }
 
   switchForm(){
     this.isLogin = !this.isLogin;
     this.message = '';
+
+    // Reset UI-bound values + reactive forms
+    this.email = '';
+    this.password = '';
+    this.regEmail = '';
+    this.usernameReg = '';
+    this.regPassword = '';
+    this.role = 'student';
+
+    // Reset validation state
+    this.loginAttempted = false;
+    this.registerAttempted = false;
+    this.loginErrors = { email: '', password: '' };
+    this.registerErrors = { email: '', username: '', password: '', role: '' };
+  }
+
+  // Login input handlers
+  onEmailChange(event: Event) {
+    const value = (event.target as HTMLInputElement).value;
+    this.email = value;
+    if (this.loginAttempted) {
+      this.loginErrors.email = this.getEmailError(this.email);
+    }
+  }
+
+  onPasswordChange(event: Event) {
+    const value = (event.target as HTMLInputElement).value;
+    this.password = value;
+    if (this.loginAttempted) {
+      this.loginErrors.password = this.getPasswordError(this.password);
+    }
+  }
+
+  // Register input handlers
+  onRegEmailChange(event: Event) {
+    const value = (event.target as HTMLInputElement).value;
+    this.regEmail = value;
+    if (this.registerAttempted) {
+      this.registerErrors.email = this.getEmailError(this.regEmail);
+    }
+  }
+
+  onUsernameRegChange(event: Event) {
+    const value = (event.target as HTMLInputElement).value;
+    this.usernameReg = value;
+    if (this.registerAttempted) {
+      this.registerErrors.username = this.getUsernameError(this.usernameReg);
+    }
+  }
+
+  onRegPasswordChange(event: Event) {
+    const value = (event.target as HTMLInputElement).value;
+    this.regPassword = value;
+    if (this.registerAttempted) {
+      this.registerErrors.password = this.getPasswordError(this.regPassword);
+    }
+  }
+
+  onRoleChange(event: Event) {
+    const value = (event.target as HTMLSelectElement).value as usersModel['role'];
+    this.role = value;
+    if (this.registerAttempted) {
+      this.registerErrors.role = this.getRoleError(this.role);
+    }
   }
 
   register(){
-    if (!this.regEmail || !this.regPassword || !this.usernameReg){
-      this.message = "Fill all fields.";
+    this.registerAttempted = true;
+    this.registerErrors = { email: '', username: '', password: '', role: '' };
+    this.message = '';
+
+    const email = this.regEmail.trim();
+    const username = this.usernameReg.trim();
+    const password = this.regPassword;
+
+    this.registerErrors.email = this.getEmailError(email);
+    this.registerErrors.username = this.getUsernameError(username);
+    this.registerErrors.password = this.getPasswordError(password);
+    this.registerErrors.role = this.getRoleError(this.role);
+
+    if (
+      this.registerErrors.email ||
+      this.registerErrors.username ||
+      this.registerErrors.password ||
+      this.registerErrors.role
+    ) {
       return;
     }
+
+    const alreadyExists = this.newuserList.some(u => u.email === email);
+    if(alreadyExists){
+      this.registerErrors.email = "This email is already registered.";
+      return;
+    }
+
+    const newUser: usersModel = {
+      username,
+      email,
+      password,
+      role: this.role
+    };
+
+    this.newuserList.push(newUser);
     this.hasValidated = true;
     this.message = "Registration successful";
-    this.loadTableValues();
+
+    // Clear inputs for the next registration
+    this.regEmail = '';
+    this.usernameReg = '';
+    this.regPassword = '';
+
+    // Clear field errors after success
+    this.registerErrors = { email: '', username: '', password: '', role: '' };
   }
 
   Validate(){
-    if(!this.email && !this.password){
-      this.message = "Empty email and password";
+    this.loginAttempted = true;
+    this.loginErrors = { email: '', password: '' };
+    this.message = '';
+
+    const email = this.email.trim();
+    const password = this.password;
+
+    this.loginErrors.email = this.getEmailError(email);
+    this.loginErrors.password = this.getPasswordError(password);
+
+    if (this.loginErrors.email || this.loginErrors.password) {
       return;
     }
-    if(!this.email){
-      this.message = "Empty email";
-      return;
-    }
-    if(!this.password){
-      this.message = "Empty password";
-      return;
-    }
-    const student = this.students.find(
-      u => u.email === this.email && u.password === this.password
-    );
-    const instructor = this.instructors.find(
-      u => u.email === this.email && u.password === this.password
-    );
-    if(student){
-      this.message = "Logged in as Student";
-    }
-    else if(instructor){
-      this.message = "Logged in as Instructor";
-    }
-    else{
+
+    const user = this.newuserList.find(u => u.email === email && u.password === password);
+
+    if(!user) {
       this.message = "Invalid credentials";
-    }
-  }
-  loadTableValues(){
-    const newUser: usersModel = {
-      username: this.usernameReg,
-      email: this.regEmail,
-      password: this.regPassword,
-      role: this.role
-    }
-    this.newuserList.push(newUser);
-
-    if (this.role === 'student') {
-      this.students.push(newUser);
-    } else if (this.role === 'instructor') {
-      this.instructors.push(newUser);
+      return;
     }
 
-    this.usernameReg = '';
-    this.regEmail = '';
-    this.regPassword = '';
+    this.message = user.role === 'student' ? 'Logged in as Student' : 'Logged in as Instructor';
   }
 
-  onEmailChange(event: Event): void {
-    const target = event.target as HTMLInputElement | null;
-    if (!target) return;
-    this.email = target.value;
-  }
-
-  onPasswordChange(event: Event): void {
-    const target = event.target as HTMLInputElement | null;
-    if (!target) return;
-    this.password = target.value;
-  }
-
-  onRegEmailChange(event: Event): void {
-    const target = event.target as HTMLInputElement | null;
-    if (!target) return;
-    this.regEmail = target.value;
-  }
-
-  onUsernameRegChange(event: Event): void {
-    const target = event.target as HTMLInputElement | null;
-    if (!target) return;
-    this.usernameReg = target.value;
-  }
-
-  onRegPasswordChange(event: Event): void {
-    const target = event.target as HTMLInputElement | null;
-    if (!target) return;
-    this.regPassword = target.value;
-  }
-
-  onRoleChange(event: Event): void {
-    const target = event.target as HTMLSelectElement | null;
-    if (!target) return;
-    this.role = target.value as 'student' | 'instructor';
-  }
 }

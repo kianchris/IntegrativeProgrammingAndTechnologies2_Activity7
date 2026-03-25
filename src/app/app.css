@@ -96,6 +96,13 @@ body {
   transition: border-color 150ms ease, box-shadow 150ms ease, background 150ms ease, transform 80ms ease;
 }
 
+.input-group input.invalid,
+.input-group select.invalid {
+  border-color: rgba(248, 113, 113, 0.95);
+  box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.35), 0 18px 35px rgba(248, 113, 113, 0.12);
+  background: rgba(15, 23, 42, 1);
+}
+
 .input-group input::placeholder {
   color: #6b7280;
 }
@@ -189,6 +196,14 @@ button:active {
 
 .message:empty {
   display: none;
+}
+
+.field-error {
+  margin-top: 0.35rem;
+  font-size: 0.78rem;
+  color: #fca5a5;
+  line-height: 1.25;
+  min-height: 1.05em; /* keeps layout stable */
 }
 
 .table-wrapper {

@@ -8,12 +8,24 @@
 
       <div class="input-group">
         <label>Email</label>
-        <input [value]="email" (input)="onEmailChange($event)" type="email">
+        <input
+          [value]="email"
+          (input)="onEmailChange($event)"
+          type="email"
+          [class.invalid]="loginAttempted && !!loginErrors.email"
+        >
+        <div class="field-error" *ngIf="loginAttempted && loginErrors.email">{{loginErrors.email}}</div>
       </div>
 
       <div class="input-group">
         <label>Password</label>
-        <input [value]="password" (input)="onPasswordChange($event)" type="password">
+        <input
+          [value]="password"
+          (input)="onPasswordChange($event)"
+          type="password"
+          [class.invalid]="loginAttempted && !!loginErrors.password"
+        >
+        <div class="field-error" *ngIf="loginAttempted && loginErrors.password">{{loginErrors.password}}</div>
       </div>
 
       <button (click)="Validate()">Sign In</button>
@@ -29,24 +41,47 @@
 
       <div class="input-group">
         <label>Email</label>
-        <input [value]="regEmail" (input)="onRegEmailChange($event)" type="email">
+        <input
+          [value]="regEmail"
+          (input)="onRegEmailChange($event)"
+          type="email"
+          [class.invalid]="registerAttempted && !!registerErrors.email"
+        >
+        <div class="field-error" *ngIf="registerAttempted && registerErrors.email">{{registerErrors.email}}</div>
       </div>
       <div class="input-group">
         <label>username</label>
-        <input [value]="usernameReg" (input)="onUsernameRegChange($event)" type="text">
+        <input
+          [value]="usernameReg"
+          (input)="onUsernameRegChange($event)"
+          type="text"
+          [class.invalid]="registerAttempted && !!registerErrors.username"
+        >
+        <div class="field-error" *ngIf="registerAttempted && registerErrors.username">{{registerErrors.username}}</div>
       </div>
 
       <div class="input-group">
         <label>Password</label>
-        <input [value]="regPassword" (input)="onRegPasswordChange($event)" type="password">
+        <input
+          [value]="regPassword"
+          (input)="onRegPasswordChange($event)"
+          type="password"
+          [class.invalid]="registerAttempted && !!registerErrors.password"
+        >
+        <div class="field-error" *ngIf="registerAttempted && registerErrors.password">{{registerErrors.password}}</div>
       </div>
 
       <div class="input-group">
         <label>Role</label>
-        <select [value]="role" (change)="onRoleChange($event)">
+        <select
+          [value]="role"
+          (change)="onRoleChange($event)"
+          [class.invalid]="registerAttempted && !!registerErrors.role"
+        >
           <option value="student">Student</option>
           <option value="instructor">Instructor</option>
         </select>
+        <div class="field-error" *ngIf="registerAttempted && registerErrors.role">{{registerErrors.role}}</div>
       </div>
 
       <button (click)="register()">Register</button>
